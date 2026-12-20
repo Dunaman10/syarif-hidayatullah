@@ -22,11 +22,19 @@ const Portfolio = ({ projects = [] }) => {
     { id: "uiux", label: "UI/UX Design" },
   ];
 
-  // Filter projects based on active filter
+  // Separate in-progress projects from completed projects
+  const inProgressProjects = projects.filter(
+    (p) => p.status === "in_progress"
+  );
+  const completedProjects = projects.filter(
+    (p) => p.status !== "in_progress"
+  );
+
+  // Filter completed projects based on active filter
   const filteredProjects =
     activeFilter === "all"
-      ? projects
-      : projects.filter((p) => p.category === activeFilter);
+      ? completedProjects
+      : completedProjects.filter((p) => p.category === activeFilter);
 
   // Calculate pagination
   const totalPages = Math.ceil(filteredProjects.length / ITEMS_PER_PAGE);
@@ -166,6 +174,24 @@ const Portfolio = ({ projects = [] }) => {
             </button>
           ))}
         </div>
+
+        {/* Dedicated On Progress Section (Above Main Cards) */}
+        {inProgressProjects.length > 0 && (
+          <div className="mb-12">
+            <div className="flex items-center gap-2.5 mb-5">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                Currently Working On
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6">
+              {inProgressProjects.map((project) => (
+                <InProgressCard key={project.id} project={project} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Projects Grid (Bento Staggered Layout) */}
         <div
@@ -481,5 +507,99 @@ const ProjectCard = React.forwardRef(({ project, index }, ref) => {
 });
 
 ProjectCard.displayName = "ProjectCard";
+
+// Dedicated Card for On Progress Projects
+const InProgressCard = ({ project }) => {
+  const projectLink = project.demo_url || project.link;
+  const Wrapper = projectLink ? "a" : "div";
+  const wrapperProps = projectLink
+    ? {
+        href: projectLink,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      }
+    : {};
+
+  const techList = project.tech_stack || project.tech || [];
+  const imageUrl = project.image_url || project.image;
+  const pct = Math.min(100, Math.max(0, Number(project.progress) || 0));
+  const hue =
+    pct <= 50 ? (pct / 50) * 48 : 48 + ((pct - 50) / 50) * (142 - 48);
+  const progressColor = `hsl(${Math.round(hue)}, 85%, 52%)`;
+
+  return (
+    <Wrapper
+      {...wrapperProps}
+      className={`glass-card p-0 relative overflow-hidden group block transition-all duration-500 border border-amber-500/20 hover:border-amber-400/40 hover:shadow-2xl flex flex-col md:flex-row ${
+        projectLink ? "cursor-pointer" : "cursor-default"
+      }`}
+    >
+      {/* Image Area */}
+      <div className="relative overflow-hidden md:w-2/5 min-h-[200px] sm:min-h-[240px] bg-[var(--color-bg-tertiary)] border-b md:border-b-0 md:border-r border-[rgba(255,255,255,0.05)]">
+        <img
+          src={imageUrl}
+          alt={project.title}
+          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+        />
+        <div className="absolute top-4 left-4 z-10">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-black/70 backdrop-blur-md text-amber-300 border border-amber-500/30 shadow-lg">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            On Progress
+          </span>
+        </div>
+      </div>
+
+      {/* Content Area */}
+      <div className="flex flex-col justify-center p-6 sm:p-8 md:w-3/5">
+        <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+          <span className="text-[var(--color-text-secondary)] text-xs font-semibold tracking-wider uppercase">
+            {project.subtitle ||
+              (project.category === "uiux"
+                ? "UI/UX DESIGN"
+                : "WEB DEVELOPMENT")}
+          </span>
+          <span
+            className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10"
+            style={{ color: progressColor }}
+          >
+            {pct}% Complete
+          </span>
+        </div>
+
+        <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)] tracking-tight mb-3 group-hover:text-amber-300 transition-colors">
+          {project.title}
+        </h3>
+
+        <p className="text-[var(--color-text-secondary)] text-sm mb-5 line-clamp-2 leading-relaxed">
+          {project.description}
+        </p>
+
+        {/* Progress Bar */}
+        <div className="mb-5">
+          <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{ width: `${pct}%`, backgroundColor: progressColor }}
+            />
+          </div>
+        </div>
+
+        {/* Tech Tags */}
+        {techList && techList.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {techList.map((tech) => (
+              <span
+                key={tech}
+                className="text-xs px-3 py-1 rounded-lg bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.05)] text-[var(--color-text-secondary)] font-medium"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </Wrapper>
+  );
+};
 
 export default Portfolio;
