@@ -610,24 +610,20 @@ export default function AdminProjectsPage() {
 
                 {formData.status === "in_progress" && (() => {
                   const pct = Number(formData.progress) || 0;
-                  const accentClass =
-                    pct <= 33
-                      ? "accent-red-500"
-                      : pct <= 66
-                      ? "accent-yellow-400"
-                      : "accent-emerald-500";
-                  const textColorClass =
-                    pct <= 33
-                      ? "text-red-400"
-                      : pct <= 66
-                      ? "text-yellow-300"
-                      : "text-emerald-400";
+                  const hue =
+                    pct <= 50
+                      ? (pct / 50) * 48
+                      : 48 + ((pct - 50) / 50) * (142 - 48);
+                  const sliderColor = `hsl(${Math.round(hue)}, 85%, 52%)`;
 
                   return (
                     <div>
                       <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                         Progress Pengerjaan (
-                        <span className={`font-bold ${textColorClass}`}>
+                        <span
+                          className="font-bold transition-colors duration-150"
+                          style={{ color: sliderColor }}
+                        >
                           {pct}%
                         </span>
                         )
@@ -641,7 +637,8 @@ export default function AdminProjectsPage() {
                           onChange={(e) =>
                             setFormData({ ...formData, progress: Number(e.target.value) })
                           }
-                          className={`flex-1 cursor-pointer transition-colors ${accentClass}`}
+                          style={{ accentColor: sliderColor }}
+                          className="flex-1 cursor-pointer"
                         />
                         <input
                           type="number"
