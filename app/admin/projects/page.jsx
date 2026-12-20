@@ -538,17 +538,32 @@ export default function AdminProjectsPage() {
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                   Category
                 </label>
-                <select
-                  value={formData.category}
-                  onChange={(e) =>
-                    setFormData({ ...formData, category: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-white/10 text-white text-sm focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/20 transition-all"
-                >
-                  <option value="web">Web Development</option>
-                  <option value="uiux">UI/UX Design</option>
-                  <option value="mobile">Mobile App</option>
-                </select>
+                <div className="relative">
+                  <select
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
+                    className="w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl bg-[#18181b] border border-white/10 text-white text-sm focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/20 transition-all cursor-pointer"
+                  >
+                    <option value="web">Web Development</option>
+                    <option value="uiux">UI/UX Design</option>
+                    <option value="mobile">Mobile App</option>
+                  </select>
+                  <svg
+                    className="w-4 h-4 text-zinc-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -556,60 +571,95 @@ export default function AdminProjectsPage() {
                   <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                     Status Pengerjaan
                   </label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => {
-                      const nextStatus = e.target.value;
-                      setFormData({
-                        ...formData,
-                        status: nextStatus,
-                        progress:
-                          nextStatus === "completed"
-                            ? 100
-                            : formData.progress === 100
-                            ? 50
-                            : formData.progress,
-                      });
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-white/10 text-white text-sm focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/20 transition-all"
-                  >
-                    <option value="completed">Completed (Selesai)</option>
-                    <option value="in_progress">On Progress (Sedang Dikerjakan)</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      value={formData.status}
+                      onChange={(e) => {
+                        const nextStatus = e.target.value;
+                        setFormData({
+                          ...formData,
+                          status: nextStatus,
+                          progress:
+                            nextStatus === "completed"
+                              ? 100
+                              : formData.progress === 100
+                              ? 50
+                              : formData.progress,
+                        });
+                      }}
+                      className="w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl bg-[#18181b] border border-white/10 text-white text-sm focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/20 transition-all cursor-pointer"
+                    >
+                      <option value="completed">Completed</option>
+                      <option value="in_progress">On Progress</option>
+                    </select>
+                    <svg
+                      className="w-4 h-4 text-zinc-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </div>
                 </div>
 
-                {formData.status === "in_progress" && (
-                  <div>
-                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                      Progress Pengerjaan ({formData.progress}%)
-                    </label>
-                    <div className="flex items-center gap-3 h-[42px]">
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={formData.progress}
-                        onChange={(e) =>
-                          setFormData({ ...formData, progress: Number(e.target.value) })
-                        }
-                        className="flex-1 accent-amber-400 cursor-pointer"
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={formData.progress}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            progress: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
-                          })
-                        }
-                        className="w-16 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs text-center focus:outline-none"
-                      />
+                {formData.status === "in_progress" && (() => {
+                  const pct = Number(formData.progress) || 0;
+                  const accentClass =
+                    pct <= 33
+                      ? "accent-red-500"
+                      : pct <= 66
+                      ? "accent-yellow-400"
+                      : "accent-emerald-500";
+                  const textColorClass =
+                    pct <= 33
+                      ? "text-red-400"
+                      : pct <= 66
+                      ? "text-yellow-300"
+                      : "text-emerald-400";
+
+                  return (
+                    <div>
+                      <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                        Progress Pengerjaan (
+                        <span className={`font-bold ${textColorClass}`}>
+                          {pct}%
+                        </span>
+                        )
+                      </label>
+                      <div className="flex items-center gap-3 h-[42px]">
+                        <input
+                          type="range"
+                          min="0"
+                          max="100"
+                          value={pct}
+                          onChange={(e) =>
+                            setFormData({ ...formData, progress: Number(e.target.value) })
+                          }
+                          className={`flex-1 cursor-pointer transition-colors ${accentClass}`}
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          value={pct}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              progress: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                            })
+                          }
+                          className="w-16 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs text-center focus:outline-none"
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
 
               <div>
