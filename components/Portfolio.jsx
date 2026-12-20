@@ -185,7 +185,10 @@ const Portfolio = ({ projects = [] }) => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-6">
+            <div
+              className="grid grid-cols-1 gap-6"
+              style={{ perspective: "1500px" }}
+            >
               {inProgressProjects.map((project) => (
                 <InProgressCard key={project.id} project={project} />
               ))}
@@ -510,6 +513,35 @@ ProjectCard.displayName = "ProjectCard";
 
 // Dedicated Card for On Progress Projects
 const InProgressCard = ({ project }) => {
+  const cardRef = useRef(null);
+
+  const handleMouseMove = (e) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const xPct = x / rect.width - 0.5;
+    const yPct = y / rect.height - 0.5;
+
+    gsap.to(cardRef.current, {
+      rotateY: xPct * 5,
+      rotateX: -yPct * 5,
+      transformPerspective: 1200,
+      duration: 0.4,
+      ease: "power2.out",
+    });
+  };
+
+  const handleMouseLeave = () => {
+    if (!cardRef.current) return;
+    gsap.to(cardRef.current, {
+      rotateX: 0,
+      rotateY: 0,
+      duration: 1,
+      ease: "power3.out",
+    });
+  };
+
   const projectLink = project.demo_url || project.link;
   const Wrapper = projectLink ? "a" : "div";
   const wrapperProps = projectLink
@@ -530,12 +562,19 @@ const InProgressCard = ({ project }) => {
   return (
     <Wrapper
       {...wrapperProps}
-      className={`glass-card p-0 relative overflow-hidden group block transition-all duration-500 border border-amber-500/20 hover:border-amber-400/40 hover:shadow-2xl flex flex-col md:flex-row ${
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ transformStyle: "preserve-3d" }}
+      className={`glass-card p-0 relative overflow-hidden group block transition-colors duration-500 border border-amber-500/20 hover:border-amber-400/40 hover:shadow-2xl flex flex-col md:flex-row ${
         projectLink ? "cursor-pointer" : "cursor-default"
       }`}
     >
       {/* Image Area */}
-      <div className="relative overflow-hidden md:w-2/5 min-h-[200px] sm:min-h-[240px] bg-[var(--color-bg-tertiary)] border-b md:border-b-0 md:border-r border-[rgba(255,255,255,0.05)]">
+      <div
+        className="relative overflow-hidden md:w-2/5 min-h-[200px] sm:min-h-[240px] bg-[var(--color-bg-tertiary)] border-b md:border-b-0 md:border-r border-[rgba(255,255,255,0.05)]"
+        style={{ transform: "translateZ(10px)" }}
+      >
         <img
           src={imageUrl}
           alt={project.title}
@@ -550,7 +589,10 @@ const InProgressCard = ({ project }) => {
       </div>
 
       {/* Content Area */}
-      <div className="flex flex-col justify-center p-6 sm:p-8 md:w-3/5">
+      <div
+        className="flex flex-col justify-center p-6 sm:p-8 md:w-3/5"
+        style={{ transform: "translateZ(30px)" }}
+      >
         <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
           <span className="text-[var(--color-text-secondary)] text-xs font-semibold tracking-wider uppercase">
             {project.subtitle ||
@@ -566,7 +608,7 @@ const InProgressCard = ({ project }) => {
           </span>
         </div>
 
-        <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)] tracking-tight mb-3 group-hover:text-amber-300 transition-colors">
+        <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)] tracking-tight mb-3">
           {project.title}
         </h3>
 
@@ -586,7 +628,7 @@ const InProgressCard = ({ project }) => {
 
         {/* Tech Tags */}
         {techList && techList.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div className={`flex flex-wrap gap-2 ${projectLink ? "mb-6" : ""}`}>
             {techList.map((tech) => (
               <span
                 key={tech}
@@ -595,6 +637,29 @@ const InProgressCard = ({ project }) => {
                 {tech}
               </span>
             ))}
+          </div>
+        )}
+
+        {/* CTA */}
+        {projectLink && (
+          <div className="flex items-center gap-2 text-sm text-[var(--color-text-primary)] font-semibold group-hover:gap-3 transition-all mt-auto w-max">
+            <span className="border-b border-transparent group-hover:border-[var(--color-text-primary)] transition-colors pb-0.5">
+              Explore Project
+            </span>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="opacity-70 group-hover:opacity-100 transition-opacity"
+            >
+              <path d="M5 12h14"></path>
+              <path d="M12 5l7 7-7 7"></path>
+            </svg>
           </div>
         )}
       </div>
