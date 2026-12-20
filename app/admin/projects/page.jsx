@@ -25,6 +25,8 @@ export default function AdminProjectsPage() {
     image_url: "/portfolio/zentury.png",
     demo_url: "",
     github_url: "",
+    status: "completed",
+    progress: 100,
     order_index: 0,
   });
 
@@ -124,6 +126,8 @@ export default function AdminProjectsPage() {
         image_url: project.image_url || "",
         demo_url: project.demo_url || "",
         github_url: project.github_url || "",
+        status: project.status || "completed",
+        progress: project.progress ?? 100,
         order_index: project.order_index || 0,
       });
     } else {
@@ -137,6 +141,8 @@ export default function AdminProjectsPage() {
         image_url: "/portfolio/zentury.png",
         demo_url: "",
         github_url: "",
+        status: "completed",
+        progress: 100,
         order_index: projects.length + 1,
       });
     }
@@ -159,6 +165,11 @@ export default function AdminProjectsPage() {
       image_url: formData.image_url,
       demo_url: formData.demo_url || null,
       github_url: formData.github_url || null,
+      status: formData.status || "completed",
+      progress:
+        formData.status === "in_progress"
+          ? Math.min(100, Math.max(0, Number(formData.progress) || 0))
+          : 100,
       order_index: Number(formData.order_index),
     };
 
@@ -420,6 +431,12 @@ export default function AdminProjectsPage() {
                         <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-1.5 sm:px-2 py-0.5 rounded bg-white/5 text-zinc-400 border border-white/5">
                           {project.category}
                         </span>
+                        {project.status === "in_progress" && (
+                          <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                            On Progress • {project.progress ?? 0}%
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] sm:text-xs text-zinc-400 line-clamp-1 mt-0.5">
                         {project.description}
@@ -532,6 +549,67 @@ export default function AdminProjectsPage() {
                   <option value="uiux">UI/UX Design</option>
                   <option value="mobile">Mobile App</option>
                 </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Status Pengerjaan
+                  </label>
+                  <select
+                    value={formData.status}
+                    onChange={(e) => {
+                      const nextStatus = e.target.value;
+                      setFormData({
+                        ...formData,
+                        status: nextStatus,
+                        progress:
+                          nextStatus === "completed"
+                            ? 100
+                            : formData.progress === 100
+                            ? 50
+                            : formData.progress,
+                      });
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#18181b] border border-white/10 text-white text-sm focus:outline-none focus:border-white/30 focus:ring-1 focus:ring-white/20 transition-all"
+                  >
+                    <option value="completed">Completed (Selesai)</option>
+                    <option value="in_progress">On Progress (Sedang Dikerjakan)</option>
+                  </select>
+                </div>
+
+                {formData.status === "in_progress" && (
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      Progress Pengerjaan ({formData.progress}%)
+                    </label>
+                    <div className="flex items-center gap-3 h-[42px]">
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={formData.progress}
+                        onChange={(e) =>
+                          setFormData({ ...formData, progress: Number(e.target.value) })
+                        }
+                        className="flex-1 accent-amber-400 cursor-pointer"
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={formData.progress}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            progress: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                          })
+                        }
+                        className="w-16 px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs text-center focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>

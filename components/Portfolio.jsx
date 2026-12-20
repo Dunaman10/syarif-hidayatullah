@@ -351,15 +351,24 @@ const ProjectCard = React.forwardRef(({ project, index }, ref) => {
         }`}
         style={{ transform: "translateZ(30px)" }}
       >
-        <span className="text-[var(--color-text-secondary)] text-xs font-semibold tracking-wider mb-2 uppercase">
-          {project.subtitle
-            ? project.subtitle
-            : isFullWidth
-            ? "FRONT-END WEB DEVELOPMENT"
-            : project.category === "uiux"
-            ? "UI/UX DESIGN"
-            : "WEB DEVELOPMENT"}
-        </span>
+        <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+          <span className="text-[var(--color-text-secondary)] text-xs font-semibold tracking-wider uppercase">
+            {project.subtitle
+              ? project.subtitle
+              : isFullWidth
+              ? "FRONT-END WEB DEVELOPMENT"
+              : project.category === "uiux"
+              ? "UI/UX DESIGN"
+              : "WEB DEVELOPMENT"}
+          </span>
+
+          {project.status === "in_progress" && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+              On Progress • {project.progress ?? 0}%
+            </span>
+          )}
+        </div>
 
         <h3
           className={`font-bold text-[var(--color-text-primary)] tracking-tight mb-4 group-hover:text-[var(--color-accent-light)] transition-colors ${
@@ -374,6 +383,22 @@ const ProjectCard = React.forwardRef(({ project, index }, ref) => {
         <p className="text-[var(--color-text-secondary)] text-[15px] sm:text-sm mb-6 line-clamp-3 leading-relaxed">
           {project.description}
         </p>
+
+        {/* Progress Bar for On Progress Projects */}
+        {project.status === "in_progress" && (
+          <div className="mb-6">
+            <div className="flex items-center justify-between text-xs mb-1.5">
+              <span className="text-zinc-400 font-medium">Progress Pengerjaan</span>
+              <span className="text-amber-300 font-bold">{project.progress ?? 0}%</span>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-300 transition-all duration-500"
+                style={{ width: `${Math.min(100, Math.max(0, project.progress ?? 0))}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Tech Tags */}
         {techList && techList.length > 0 && (
