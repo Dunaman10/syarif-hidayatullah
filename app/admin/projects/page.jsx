@@ -15,6 +15,7 @@ export default function AdminProjectsPage() {
   const [editingProject, setEditingProject] = useState(null);
   const [deletingProject, setDeletingProject] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -151,56 +152,72 @@ export default function AdminProjectsPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    const formattedTech = formData.tech_stack
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
+    if (isSaving) return;
+    setIsSaving(true);
 
-    const payload = {
-      title: formData.title,
-      subtitle: formData.subtitle,
-      description: formData.description,
-      category: formData.category,
-      tech_stack: formattedTech,
-      image_url: formData.image_url,
-      demo_url: formData.demo_url || null,
-      github_url: formData.github_url || null,
-      status: formData.status || "completed",
-      progress:
-        formData.status === "in_progress"
-          ? Math.min(100, Math.max(0, Number(formData.progress) || 0))
-          : 100,
-      order_index: Number(formData.order_index),
-    };
+    try {
+      const formattedTech = formData.tech_stack
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
 
-    if (isSupabaseConfigured && isDbConnected) {
-      if (editingProject) {
-        const { error } = await supabase
-          .from("projects")
-          .update(payload)
-          .eq("id", editingProject.id);
-        if (error) alert(error.message);
+      const payload = {
+        title: formData.title,
+        subtitle: formData.subtitle,
+        description: formData.description,
+        category: formData.category,
+        tech_stack: formattedTech,
+        image_url: formData.image_url,
+        demo_url: formData.demo_url || null,
+        github_url: formData.github_url || null,
+        status: formData.status || "completed",
+        progress:
+          formData.status === "in_progress"
+            ? Math.min(100, Math.max(0, Number(formData.progress) || 0))
+            : 100,
+        order_index: Number(formData.order_index) || 0,
+      };
+
+      if (isSupabaseConfigured && isDbConnected) {
+        if (editingProject) {
+          const { error } = await supabase
+            .from("projects")
+            .update(payload)
+            .eq("id", editingProject.id);
+          if (error) {
+            alert("Gagal menyimpan perubahan: " + error.message);
+            return;
+          }
+        } else {
+          const { error } = await supabase.from("projects").insert([payload]);
+          if (error) {
+            alert("Gagal menambahkan proyek: " + error.message);
+            return;
+          }
+        }
+        await fetchProjects();
       } else {
-        const { error } = await supabase.from("projects").insert([payload]);
-        if (error) alert(error.message);
+        // Local state fallback update
+        if (editingProject) {
+          setProjects(
+            projects.map((p) =>
+              p.id === editingProject.id ? { ...p, ...payload } : p
+            )
+          );
+        } else {
+          setProjects([
+            ...projects,
+            { ...payload, id: String(Date.now()) },
+          ]);
+        }
       }
-      fetchProjects();
-    } else {
-      // Local state fallback update
-      if (editingProject) {
-        setProjects(
-          projects.map((p) =>
-            p.id === editingProject.id ? { ...p, ...payload } : p
-          )
-        );
-      } else {
-        setProjects([
-          ...projects,
-          { ...payload, id: String(Date.now()) },
-        ]);
-      }
+      setFormOpen(false);
+    } catch (err) {
+      console.error("Save project error:", err);
+      alert("Terjadi kesalahan saat menyimpan: " + (err.message || err));
+    } finally {
+      setIsSaving(false);
     }
-    setFormOpen(false);
   };
 
   const handleDeleteConfirm = async () => {
@@ -720,8 +737,16 @@ export default function AdminProjectsPage() {
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn-primary py-2.5 px-6 text-xs">
-                  {editingProject ? "Save Changes" : "Create Project"}
+                <button
+                  type="submit"
+                  disabled={isSaving}
+                  className="btn-primary py-2.5 px-6 text-xs disabled:opacity-50"
+                >
+                  {isSaving
+                    ? "Saving..."
+                    : editingProject
+                    ? "Save Changes"
+                    : "Create Project"}
                 </button>
               </div>
             </form>
