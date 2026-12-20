@@ -186,7 +186,7 @@ const Portfolio = ({ projects = [] }) => {
             </div>
 
             <div
-              className="grid grid-cols-1 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
               style={{ perspective: "1500px" }}
             >
               {inProgressProjects.map((project) => (
@@ -566,13 +566,13 @@ const InProgressCard = ({ project }) => {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ transformStyle: "preserve-3d" }}
-      className={`glass-card p-0 relative overflow-hidden group block transition-colors duration-500 border border-amber-500/20 hover:border-amber-400/40 hover:shadow-2xl flex flex-col md:flex-row ${
+      className={`glass-card p-0 relative overflow-hidden group block transition-colors duration-500 border border-amber-500/20 hover:border-amber-400/40 hover:shadow-2xl flex flex-col ${
         projectLink ? "cursor-pointer" : "cursor-default"
       }`}
     >
       {/* Image Area */}
       <div
-        className="relative overflow-hidden md:w-2/5 min-h-[200px] sm:min-h-[240px] bg-[var(--color-bg-tertiary)] border-b md:border-b-0 md:border-r border-[rgba(255,255,255,0.05)]"
+        className="relative overflow-hidden w-full aspect-video bg-[var(--color-bg-tertiary)] border-b border-[rgba(255,255,255,0.05)]"
         style={{ transform: "translateZ(10px)" }}
       >
         <img
@@ -580,8 +580,8 @@ const InProgressCard = ({ project }) => {
           alt={project.title}
           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
         />
-        <div className="absolute top-4 left-4 z-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-black/70 backdrop-blur-md text-amber-300 border border-amber-500/30 shadow-lg">
+        <div className="absolute top-3 left-3 z-10">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/70 backdrop-blur-md text-amber-300 border border-amber-500/30 shadow-lg">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
             On Progress
           </span>
@@ -590,35 +590,35 @@ const InProgressCard = ({ project }) => {
 
       {/* Content Area */}
       <div
-        className="flex flex-col justify-center p-6 sm:p-8 md:w-3/5"
+        className="flex flex-col flex-1 p-5 sm:p-6"
         style={{ transform: "translateZ(30px)" }}
       >
         <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-          <span className="text-[var(--color-text-secondary)] text-xs font-semibold tracking-wider uppercase">
+          <span className="text-[var(--color-text-secondary)] text-[11px] font-semibold tracking-wider uppercase">
             {project.subtitle ||
               (project.category === "uiux"
                 ? "UI/UX DESIGN"
                 : "WEB DEVELOPMENT")}
           </span>
           <span
-            className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10"
+            className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/5 border border-white/10"
             style={{ color: progressColor }}
           >
             {pct}% Complete
           </span>
         </div>
 
-        <h3 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)] tracking-tight mb-3">
+        <h3 className="text-xl font-bold text-[var(--color-text-primary)] tracking-tight mb-2">
           {project.title}
         </h3>
 
-        <p className="text-[var(--color-text-secondary)] text-sm mb-5 line-clamp-2 leading-relaxed">
+        <p className="text-[var(--color-text-secondary)] text-xs sm:text-sm mb-4 line-clamp-2 leading-relaxed">
           {project.description}
         </p>
 
         {/* Progress Bar */}
-        <div className="mb-5">
-          <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+        <div className="mb-4">
+          <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{ width: `${pct}%`, backgroundColor: progressColor }}
@@ -628,15 +628,20 @@ const InProgressCard = ({ project }) => {
 
         {/* Tech Tags */}
         {techList && techList.length > 0 && (
-          <div className={`flex flex-wrap gap-2 ${projectLink ? "mb-6" : ""}`}>
-            {techList.map((tech) => (
+          <div className={`flex flex-wrap gap-1.5 ${projectLink ? "mb-5" : ""}`}>
+            {techList.slice(0, 4).map((tech) => (
               <span
                 key={tech}
-                className="text-xs px-3 py-1 rounded-lg bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.05)] text-[var(--color-text-secondary)] font-medium"
+                className="text-[11px] px-2.5 py-0.5 rounded-md bg-[rgba(255,255,255,0.03)] border border-[rgba(255,255,255,0.05)] text-[var(--color-text-secondary)] font-medium"
               >
                 {tech}
               </span>
             ))}
+            {techList.length > 4 && (
+              <span className="text-[11px] px-2 py-0.5 rounded-md text-zinc-500 font-medium">
+                +{techList.length - 4}
+              </span>
+            )}
           </div>
         )}
 
